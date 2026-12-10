@@ -99,7 +99,7 @@ Checks: `npm test` (103 unit), `npm run e2e` (22 browser), `npm run typecheck`, 
 - **On phones, dealing scrolls back up to the Table.**
 - **Setup opened by Reset/New draft has a "Back to the current draft" link**; nothing changes until Start draft.
 - **Rubik is bundled** (`@fontsource/rubik`) instead of Google Fonts, for offline use.
-- **Reduced motion**: sprites show a still first frame instead of the GIF.
+- **Sprites always animate** (the user wants GIFs whenever possible), even when the OS asks for reduced motion; the user's Windows has "Animation effects" off. A header button switches to still sprites. Reduced motion still turns off CSS transitions.
 - **Theme button** in the header cycles auto/light/dark.
 - **Install on a phone needs HTTPS**: service workers don't run on plain-HTTP LAN addresses. The app works over LAN for playtesting, but install/offline on the phone needs hosting (e.g. GitHub Pages; `BASE=/repo-name/` is supported in `vite.config.ts`). Not done: needs the user's OK.
 

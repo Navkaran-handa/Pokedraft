@@ -221,6 +221,22 @@ test('"Is it in the pool?" explains exclusions (regression 11)', async ({ page }
   ]);
 });
 
+test('sprites animate even with reduced motion on, and can be switched to stills', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  // A tiny valid GIF stands in for every sprite.
+  const gif = Buffer.from('R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==', 'base64');
+  await page.route('https://raw.githubusercontent.com/**', (r) => r.fulfill({ contentType: 'image/gif', body: gif }));
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Start draft' }).click();
+  await roll(page);
+  await expect(zone(page, 'Table').locator('.sprite img')).toHaveCount(3);
+  await page.getByRole('button', { name: 'Still sprites' }).click();
+  await expect(zone(page, 'Table').locator('.sprite canvas')).toHaveCount(3);
+  await expect(zone(page, 'Table').locator('.sprite img')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Animate sprites' }).click();
+  await expect(zone(page, 'Table').locator('.sprite img')).toHaveCount(3);
+});
+
 test('the draft survives a reload, and a player view reopens behind the curtain', async ({ page }) => {
   await start(page);
   await roll(page);

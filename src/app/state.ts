@@ -39,6 +39,8 @@ export interface UiState {
   rerunRules: Rules | null;
   focus: boolean;
   theme: Theme;
+  /** Animated GIF sprites (default) or a still first frame. Independent of the OS reduced-motion setting. */
+  animateSprites: boolean;
   /** The pool filters as currently set in the panel. */
   filter: PoolFilter;
   /** The ability box's raw text (filter.ability is set only on an exact match). */
@@ -58,6 +60,7 @@ export type UiEvent =
   | { type: 'setPicker'; picker: PlayerId }
   | { type: 'toggleFocus' }
   | { type: 'setTheme'; theme: Theme }
+  | { type: 'toggleAnimation' }
   | { type: 'setFilter'; filter: PoolFilter; abilityText?: string }
   | { type: 'setDeal'; deal: Partial<UiState['deal']> }
   | { type: 'rename'; player: PlayerId; name: string }
@@ -84,6 +87,7 @@ export function initialUi(saved?: Partial<UiState>): UiState {
     rerunRules: null,
     focus: false,
     theme: 'system',
+    animateSprites: true,
     filter: openFilter(),
     abilityText: '',
     deal: { count: 3, zone: 'table', vis: 'everyone', who: 'p1' },
@@ -97,9 +101,9 @@ export function initialUi(saved?: Partial<UiState>): UiState {
 
 /** The parts of UI state worth restoring after a reload. */
 export function pickSaved(ui: Partial<UiState>): Partial<UiState> {
-  const { draft, viewer, picker, focus, theme, filter, abilityText, deal } = ui;
+  const { draft, viewer, picker, focus, theme, animateSprites, filter, abilityText, deal } = ui;
   return Object.fromEntries(
-    Object.entries({ draft, viewer, picker, focus, theme, filter, abilityText, deal }).filter(([, v]) => v !== undefined),
+    Object.entries({ draft, viewer, picker, focus, theme, animateSprites, filter, abilityText, deal }).filter(([, v]) => v !== undefined),
   );
 }
 
@@ -134,6 +138,8 @@ export function uiReducer(s: UiState, e: UiEvent): UiState {
       return { ...s, focus: !s.focus };
     case 'setTheme':
       return { ...s, theme: e.theme };
+    case 'toggleAnimation':
+      return { ...s, animateSprites: !s.animateSprites };
     case 'setFilter':
       return { ...s, filter: e.filter, abilityText: e.abilityText ?? s.abilityText };
     case 'setDeal':

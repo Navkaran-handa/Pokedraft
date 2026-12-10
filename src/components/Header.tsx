@@ -48,6 +48,14 @@ export function Header() {
       <button
         type="button"
         className="hbtn"
+        aria-pressed={!ui.animateSprites}
+        onClick={() => dispatch({ type: 'toggleAnimation' })}
+      >
+        {ui.animateSprites ? 'Still sprites' : 'Animate sprites'}
+      </button>
+      <button
+        type="button"
+        className="hbtn"
         title={`Switch to ${nextTheme.label.toLowerCase()}`}
         onClick={() => dispatch({ type: 'setTheme', theme: nextTheme.id })}
       >

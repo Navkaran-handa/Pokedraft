@@ -52,7 +52,7 @@ export function CardFace({ card, position, onClick }: Props) {
     >
       {pos}
       <span className="no">#{mon.num} · Gen {mon.gen} · {mon.region}</span>
-      <Sprite base={spriteBase} mon={mon} gender={gender} />
+      <Sprite base={spriteBase} mon={mon} gender={gender} animate={ui.animateSprites} />
       <span className="nm">
         {mon.name}
         {genderMark && (
