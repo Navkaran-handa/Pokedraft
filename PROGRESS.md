@@ -6,9 +6,9 @@ Read `CLAUDE.md` (the spec) first. This file says where we are, what was decided
 
 | Phase | State |
 |---|---|
-| 1. Pokédex data pipeline | **Done, waiting for review at Checkpoint 1** |
-| 2. Draft engine (`src/engine/`) | Not started (waits for OK on Checkpoint 1) |
-| 3. UI | Not started |
+| 1. Pokédex data pipeline | Done, approved (user kept the 49 Z-A Megas) |
+| 2. Draft engine (`src/engine/`) | **Done, waiting for review at Checkpoint 2** |
+| 3. UI | Not started (waits for OK on Checkpoint 2) |
 | 4. Saving, presets, export | Not started |
 
 ## Phase 1: what exists
@@ -43,7 +43,38 @@ Read `CLAUDE.md` (the spec) first. This file says where we are, what was decided
 - Stage changes on 6 entries. Meowth-, Eevee- and Duraludon-Gmax are now `basic`, because the spec says Gmax inherits the base form's position. Meltan, Melmetal and Melmetal-Gmax are now `basic`/`final`.
 - Every other field (num, gen, region, types, stats, abilities, formKind, special, gender) matches the prototype on all 1,266 shared entries.
 
+## Phase 2: what exists
+
+`src/engine/` is framework-free TypeScript with no DOM and no imports outside `src/data/pokedex.ts`. `index.ts` is the public entry point.
+
+| File | What it does |
+|---|---|
+| `types.ts` | `Draft` (`{seed, playerCount, names, log}`), `Action` union, `Card`, `Zone`, `Visibility`, `DraftState`, zone-ID helpers |
+| `replay.ts` | `replay(draft, dex, {fixedRules?})`, the whole engine, ported from the prototype. Rule checks are marked `RULE HOOK` |
+| `rules.ts` | Rule registry (`RULES`: label, logLabel, options, default, hook), `DEFAULT_RULES`, `applyRuleChange` |
+| `filters.ts` | `PoolFilter`, `DEFAULT_FILTER`/`openFilter()` (fully open), `matchesFilter`, `whyNot`, `summarizeFilter`, labels for stages/specials/stats |
+| `pool.ts` | `poolFor`/`poolSize`/`whyNotInPool`: the exact pool replay draws from (filter + duplicates rule) |
+| `visibility.ts` | `canSee`, `viewCard(card, viewer, dex, seed)`: what a viewer sees (cover or real mon, gender, badges) |
+| `gender.ts` | `genderOf(seed, cardId, rerolls, isCover, genderRate)`: a hash, not the main RNG |
+| `history.ts` | `createDraft`, `addAction`, `undo`, `rewindTo`, `resetDraft`, `newSeedDraft`, `renamePlayer`, `rerunPreview`, `keepRerun` |
+| `describe.ts` | Log line text, zone and visibility labels |
+| `quickRounds.ts` | The four quick rounds as action builders |
+| `dex.ts` | `Dex` lookup class (passed in, never imported) |
+| `rng.ts` | mulberry32 + FNV-1a hash (same as the prototype) |
+
+Tests: `npm test` runs 103 Vitest tests in `src/engine/__tests__/`.
+- `prototype-parity.test.ts` loads the prototype's own `replay()`/`match()`/`genderOf()` out of the HTML file. It runs them and our engine on 150 random drafts (realistic rounds plus random actions) and compares everything: zones, positions, mons, visibility, covers, rerolls, notes, rules, dealt set and genders. It also requires every kind of outcome to occur at least 10 times. Four deliberately planted bugs were each caught by the suite.
+- Engine-side regression checklist items covered: 1, 4, 5, 7, 8, 9, 11, 13, and the engine half of 12. Items 2, 3, 6, 10 and the UI half of 12 are UI behavior, for Playwright in Phase 3.
+
+### Decisions made in Phase 2
+
+- **Actions use readable names and shapes**: `{type: 'take', card, player}`, `{kind: 'only', player}`, and so on. The prototype's short keys (`t`, `vis.m`, `who`) are not used. The parity test translates between the two formats.
+- **Cards reference mons by Showdown ID**, not by array index, so saved drafts survive Pokédex rebuilds as long as the IDs exist.
+- **Small safety guards the prototype didn't have**: `clearZone` on a team is refused with a note ("teams can't be cleared"); moves, deals or shows to a missing zone, duplicate zone IDs and unknown mon IDs are skipped with a note instead of crashing.
+- **`whyNot` wording**: with the "Include regional variants" switch off, it now says so, instead of the prototype's "this regional variant is off".
+- **Vite/React are not installed yet**: Phase 2 only needed TypeScript + Vitest. The app scaffold comes in Phase 3.
+
 ## Next
 
-1. Wait for the user's OK on Checkpoint 1.
-2. Phase 2: scaffold Vite + TS + React + Vitest. Port the prototype's `replay()`, filters and `whyNot()` into `src/engine/`. Build the rule registry and unit tests (including the regression checklist items that touch the engine). Stop at Checkpoint 2.
+1. Wait for the user's OK on Checkpoint 2.
+2. Phase 3: scaffold Vite + React + `vite-plugin-pwa` and build the UI on the engine. It should match the prototype's layout and flow, with a cache-first service worker for sprites and Playwright tests for the UI regression items (2, 3, 6, 10, 12). Stop at Checkpoint 3 for playtesting on laptop and phone.
