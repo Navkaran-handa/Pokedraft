@@ -7,8 +7,8 @@ Read `CLAUDE.md` (the spec) first. This file says where we are, what was decided
 | Phase | State |
 |---|---|
 | 1. Pokédex data pipeline | Done, approved (user kept the 49 Z-A Megas) |
-| 2. Draft engine (`src/engine/`) | **Done, waiting for review at Checkpoint 2** |
-| 3. UI | Not started (waits for OK on Checkpoint 2) |
+| 2. Draft engine (`src/engine/`) | Done, approved |
+| 3. UI | **Done, waiting for playtest at Checkpoint 3 (laptop + phone)** |
 | 4. Saving, presets, export | Not started |
 
 ## Phase 1: what exists
@@ -74,7 +74,36 @@ Tests: `npm test` runs 103 Vitest tests in `src/engine/__tests__/`.
 - **`whyNot` wording**: with the "Include regional variants" switch off, it now says so, instead of the prototype's "this regional variant is off".
 - **Vite/React are not installed yet**: Phase 2 only needed TypeScript + Vitest. The app scaffold comes in Phase 3.
 
+## Phase 3: what exists
+
+React 19 + Vite 6 + `vite-plugin-pwa`. Run `npm run dev` (development) or `npm run build && npm run preview` (the real, offline-capable build). Both listen on the LAN too, so a phone on the same Wi-Fi can open `http://<laptop-ip>:5173` or `:4173`.
+
+| File | What it does |
+|---|---|
+| `src/main.tsx` | Loads `data/pokedex.json`, registers the service worker, mounts the app |
+| `src/app/state.ts` | UI reducer: draft plus screen state (viewer, picker, selection, curtain, setup, rerun preview, filters, deal settings, theme) |
+| `src/app/AppContext.tsx` | Provider: Dex, the replayed board, localStorage save/restore |
+| `src/App.tsx` | Layout + rerun banner + datalists |
+| `src/components/` | `Header`, `DealControls`, `FilterPanel` (with "Is it in the pool?"), `SidePanels` (quick rounds, rules, players), `Board` (zones, click and double-click), `CardFace`, `Sprite`, `ActionBar`, `LogPanel`, `Curtain` (setup + pass the screen) |
+| `src/styles.css` | All styles: light/dark via `light-dark()`, phone stacking at ≤760px, reduced motion |
+| `e2e/app.spec.ts` | 11 Playwright tests × 2 projects (laptop 1440×900, Pixel 7): regression items 1, 2, 3, 4, 6, 7, 8, 10, 11, 12, 13 + reload |
+
+Checks: `npm test` (103 unit), `npm run e2e` (22 browser), `npm run typecheck`, `npm run build`. Offline was verified by hand: build → load → go offline → reload, and the app and already-seen sprites load from the service worker.
+
+### Decisions made in Phase 3
+
+- **Interim save in localStorage** (current draft + panel settings) so reloads don't lose a draft. Phase 4 replaces it with IndexedDB autosave + draft history.
+- **Reopening the app as a player shows the curtain first**, so nobody can peek by reloading.
+- **Hidden-info fix vs the prototype**: a player fooled by a cover sees no "Unmask" or "Change cover…" in the action bar. The prototype showed them to anyone, which gave the lie away.
+- **Hover lift only on mouse devices**: on touch screens the first tap triggered it and moved the card under the second tap (regression 6).
+- **On phones, dealing scrolls back up to the Table.**
+- **Setup opened by Reset/New draft has a "Back to the current draft" link**; nothing changes until Start draft.
+- **Rubik is bundled** (`@fontsource/rubik`) instead of Google Fonts, for offline use.
+- **Reduced motion**: sprites show a still first frame instead of the GIF.
+- **Theme button** in the header cycles auto/light/dark.
+- **Install on a phone needs HTTPS**: service workers don't run on plain-HTTP LAN addresses. The app works over LAN for playtesting, but install/offline on the phone needs hosting (e.g. GitHub Pages; `BASE=/repo-name/` is supported in `vite.config.ts`). Not done: needs the user's OK.
+
 ## Next
 
-1. Wait for the user's OK on Checkpoint 2.
-2. Phase 3: scaffold Vite + React + `vite-plugin-pwa` and build the UI on the engine. It should match the prototype's layout and flow, with a cache-first service worker for sprites and Playwright tests for the UI regression items (2, 3, 6, 10, 12). Stop at Checkpoint 3 for playtesting on laptop and phone.
+1. The user playtests on laptop and phone (Checkpoint 3), then fix their feedback.
+2. Phase 4: IndexedDB autosave + draft history, JSON export/import, recipes (presets) with a form editor, Showdown team export + the `config/goober-draft.json` registry. Check whether that format exists in the fork first; if not, propose it and stop.

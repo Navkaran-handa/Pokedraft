@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- PokéDraft icon: three fanned draft cards on the red table. -->
+  <rect width="512" height="512" rx="112" fill="#d7261e"/>
+  <g transform="translate(256 286)">
+    <g transform="rotate(-16)">
+      <rect x="-92" y="-150" width="184" height="252" rx="22" fill="#a81c16" stroke="#141414" stroke-width="12"/>
+    </g>
+    <g transform="rotate(14)">
+      <rect x="-92" y="-150" width="184" height="252" rx="22" fill="#ffcb05" stroke="#141414" stroke-width="12"/>
+    </g>
+    <rect x="-92" y="-160" width="184" height="252" rx="22" fill="#fff" stroke="#141414" stroke-width="12"/>
+    <circle cx="0" cy="-52" r="52" fill="none" stroke="#141414" stroke-width="12"/>
+    <path d="M-52 -52h104" stroke="#141414" stroke-width="12"/>
+    <circle cx="0" cy="-52" r="16" fill="#fff" stroke="#141414" stroke-width="10"/>
+    <rect x="-60" y="26" width="120" height="12" rx="6" fill="#141414"/>
+    <rect x="-60" y="50" width="80" height="12" rx="6" fill="#141414" opacity=".45"/>
+  </g>
+</svg>
