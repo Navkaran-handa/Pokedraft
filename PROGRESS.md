@@ -101,6 +101,7 @@ Checks: `npm test` (103 unit), `npm run e2e` (22 browser), `npm run typecheck`, 
 - **Rubik is bundled** (`@fontsource/rubik`) instead of Google Fonts, for offline use.
 - **Sprites always animate** (the user wants GIFs whenever possible), even when the OS asks for reduced motion; the user's Windows has "Animation effects" off. A header button switches to still sprites. Reduced motion still turns off CSS transitions.
 - **Theme button** in the header cycles auto/light/dark.
+- **Look (user request after first playtest):** accent colour #8F99FB (periwinkle) instead of red, with dark navy text on it for contrast (`--accent`, `--accent-ink` in `styles.css`; icons regenerated with `npx pwa-assets-generator --preset minimal-2023 public/icon.svg`). Table cards are bigger and centred, three across (up to 300px); the sprite is a card-width square, about 60% of a laptop card's height (~50% on phones, where text can't shrink further). Card text scales with card width (container query units).
 - **Install on a phone needs HTTPS**: service workers don't run on plain-HTTP LAN addresses. The app works over LAN for playtesting, but install/offline on the phone needs hosting (e.g. GitHub Pages; `BASE=/repo-name/` is supported in `vite.config.ts`). Not done: needs the user's OK.
 
 ## Next

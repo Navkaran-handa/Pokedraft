@@ -59,10 +59,13 @@ export function CardFace({ card, position, onClick }: Props) {
           <span className={`gm ${gender}`} title={gender === 'M' ? 'Male' : 'Female'}>{genderMark}</span>
         )}
       </span>
-      <span className="tys">
-        {mon.types.map((t) => (
-          <span key={t} className="ty" style={{ background: TYPE_COLORS[t] ?? '#888' }}>{t}</span>
-        ))}
+      <span className="tyrow">
+        <span className="tys">
+          {mon.types.map((t) => (
+            <span key={t} className="ty" style={{ background: TYPE_COLORS[t] ?? '#888' }}>{t}</span>
+          ))}
+        </span>
+        <span className="bst">BST {mon.stats.bst}</span>
       </span>
       <span className="ab">{mon.abilities.join(' / ')}</span>
       <span className="bars">
@@ -74,7 +77,6 @@ export function CardFace({ card, position, onClick }: Props) {
           </span>
         ))}
       </span>
-      <span className="bst">BST {mon.stats.bst}</span>
       {view.coveredWith && (
         <span className="tag cov">
           Covered with {view.coveredWith.mon.name} by {playerName(ui.draft, view.coveredWith.by)}

@@ -1,14 +1,18 @@
 /* PokéDraft styles.
-   Card table look from the prototype: white ground, Pokédex-red header band,
-   ink black, yellow selection. Rubik 800 for display, Rubik for text.
+   Card table look: white ground, periwinkle (#8F99FB) header band and accents
+   with dark navy text on them, ink black, yellow selection. Rubik 800 for display, Rubik for text.
    Layout: controls left, board center, log right; phones stack board → controls → log. */
 
 :root {
   color-scheme: light dark;
   --bg: light-dark(#fff, #121212);
   --ink: light-dark(#141414, #f2f2f2);
-  --red: #d7261e;
-  --red-dark: #a81c16;
+  /* Accent: periwinkle. White text on it is too faint, so text on the accent uses --accent-ink. */
+  --accent: #8f99fb;
+  --accent-deep: #6f7af0;
+  --accent-ink: #141a45;
+  --accent-text: light-dark(#4b55d6, #aab2ff);
+  --danger: light-dark(#c62828, #ff6b63);
   --panel: light-dark(#f4f4f4, #1c1c1c);
   --line: light-dark(#dcdcdc, #333);
   --soft: light-dark(#5f5f5f, #a8a8a8);
@@ -16,7 +20,7 @@
   --card: light-dark(#fff, #1a1a1a);
   --on: light-dark(#141414, #f2f2f2);
   --onink: light-dark(#fff, #141414);
-  --table: light-dark(#fbe9e8, #2a1615);
+  --table: light-dark(#eef0ff, #1b1e3a);
   --focus: #3b82f6;
 }
 :root[data-theme='light'] { color-scheme: light; }
@@ -45,8 +49,8 @@ h2 { font-size: 15px; margin: 0 0 8px; font-weight: 700; }
 
 /* ---------- Header ---------- */
 .top {
-  background: var(--red);
-  color: #fff;
+  background: var(--accent);
+  color: var(--accent-ink);
   padding: max(12px, env(safe-area-inset-top)) max(2vw, 16px) 12px;
   display: flex;
   flex-wrap: wrap;
@@ -55,13 +59,13 @@ h2 { font-size: 15px; margin: 0 0 8px; font-weight: 700; }
 }
 .top h1 { font-size: 26px; line-height: 1.05; margin: 0 auto 0 0; font-weight: 800; letter-spacing: -0.02em; }
 .hgroup { display: flex; gap: 8px; align-items: center; font-size: 14px; flex-wrap: wrap; }
-.seg { display: flex; flex-wrap: wrap; background: rgba(0, 0, 0, 0.22); border-radius: 10px; padding: 3px; }
-.seg button { border: 0; background: none; color: #fff; padding: 8px 12px; border-radius: 8px; min-height: 40px; }
-.seg button.on { background: #fff; color: #141414; font-weight: 700; }
+.seg { display: flex; flex-wrap: wrap; background: rgba(20, 26, 69, 0.14); border-radius: 10px; padding: 3px; }
+.seg button { border: 0; background: none; color: var(--accent-ink); padding: 8px 12px; border-radius: 8px; min-height: 40px; }
+.seg button.on { background: #fff; color: var(--accent-ink); font-weight: 700; box-shadow: 0 1px 3px rgba(20, 26, 69, 0.2); }
 .top select { background: #fff; color: #141414; border: 0; border-radius: 8px; padding: 8px; min-height: 40px; }
 .seed { font-size: 13px; opacity: 0.9; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.hbtn { background: rgba(0, 0, 0, 0.22); color: #fff; border: 0; border-radius: 8px; padding: 8px 12px; min-height: 40px; }
-.top :focus-visible { outline-color: #fff; }
+.hbtn { background: rgba(20, 26, 69, 0.14); color: var(--accent-ink); border: 0; border-radius: 8px; padding: 8px 12px; min-height: 40px; }
+.top :focus-visible { outline-color: var(--accent-ink); }
 
 /* ---------- Layout ---------- */
 .app { display: grid; grid-template-columns: 320px minmax(0, 1fr) 270px; min-height: calc(100% - 64px); }
@@ -143,7 +147,7 @@ main { padding: 16px max(2vw, 16px) 160px; display: grid; gap: 14px; align-conte
 .opt.off .row { opacity: 0.45; }
 .spec { display: grid; gap: 2px; }
 .spec label { min-height: 30px; }
-.go { background: var(--red); color: #fff; border: 0; border-radius: 9px; padding: 10px 18px; font-weight: 700; min-height: 44px; }
+.go { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 9px; padding: 10px 18px; font-weight: 700; min-height: 44px; }
 .ghost { background: var(--card); border: 1px solid var(--line); border-radius: 9px; padding: 8px 12px; min-height: 40px; }
 .ghost.small { min-height: 32px; padding: 3px 10px; margin-left: 8px; font-size: 13px; }
 .ghost.warn { background: var(--sel); color: #141414; border-color: var(--sel); font-weight: 700; }
@@ -161,18 +165,24 @@ main { padding: 16px max(2vw, 16px) 160px; display: grid; gap: 14px; align-conte
 .why-out:empty { display: none; }
 .why-out ul { margin: 4px 0 0; padding-left: 18px; }
 .yes { color: light-dark(#15803d, #4ade80); font-weight: 700; }
-.nope { color: light-dark(var(--red), #ff6b63); font-weight: 700; }
+.nope { color: var(--danger); font-weight: 700; }
 .players-names label { flex: 1 1 30%; }
 
 /* ---------- Board ---------- */
 .board { display: grid; gap: 14px; }
 .zone { border-radius: 14px; padding: 12px; background: var(--panel); }
-.zone.table { background: var(--table); border: 2px solid var(--red); }
+.zone.table { background: var(--table); border: 2px solid var(--accent); padding: 16px; }
 .zone.boosters { border: 1px dashed var(--line); }
 .zh { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; margin-bottom: 10px; }
 .zh h2 { margin: 0; }
 .zh > span { font-size: 13px; color: var(--soft); white-space: nowrap; }
-.cards { display: flex; flex-wrap: wrap; gap: 16px 12px; min-height: 60px; padding-top: 8px; }
+.cards { display: flex; flex-wrap: wrap; gap: 18px 14px; min-height: 60px; padding-top: 8px; }
+/* The Table row is a size container so three cards always fit side by side. */
+.zone.table .cards {
+  container-type: inline-size;
+  justify-content: center; align-items: flex-start;
+  gap: 22px 20px; padding: 12px 0 6px;
+}
 .empty { color: var(--soft); font-size: 14px; align-self: center; }
 .players { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; }
 .player-col { display: grid; gap: 10px; align-content: start; }
@@ -181,65 +191,97 @@ main { padding: 16px max(2vw, 16px) 160px; display: grid; gap: 14px; align-conte
   border: 1px solid var(--line); border-radius: 8px; padding: 8px; min-height: 40px; font-size: 16px; background: var(--card);
 }
 
-/* ---------- Cards ---------- */
+/* ---------- Cards ----------
+   The sprite takes ~60% of the card. All text is sized in container units
+   (cqi = 1% of the card's width), so a card keeps the same proportions at any
+   size: big on the Table, smaller in Teams and Boosters. */
 .card {
-  width: 168px;
+  --w: 200px;
+  width: var(--w);
+  container-type: inline-size;
   text-align: left;
   border: 1px solid var(--line);
   background: var(--card);
-  border-radius: 12px;
-  padding: 9px;
-  display: grid;
+  border-radius: 14px;
+  padding: 8px 9px 10px;
+  display: flex;
+  flex-direction: column;
   gap: 5px;
   position: relative;
-  align-content: start;
   transition: transform 0.15s, box-shadow 0.15s;
   user-select: none;
   touch-action: manipulation;
 }
+/* Table cards: much bigger. */
+.zone.table .card { --w: clamp(200px, calc((100cqi - 40px) / 3), 300px); }
 /* Hover lift only with a real mouse: on touch screens the first tap would trigger
    it and move the card under the second tap of a double-tap. */
 @media (hover: hover) and (pointer: fine) {
-  .card:hover { transform: translateY(-2px); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12); }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(20, 26, 69, 0.16); }
 }
 .card.on { outline: 3px solid var(--sel); outline-offset: 2px; }
 .pos {
-  position: absolute; top: -10px; left: -10px; width: 28px; height: 28px; border-radius: 50%;
+  position: absolute; top: -10px; left: -10px; width: 30px; height: 30px; border-radius: 50%;
   background: var(--ink); color: var(--bg); display: grid; place-items: center; font-weight: 800;
-  font-size: 14px; z-index: 1;
+  font-size: 15px; z-index: 1;
 }
-.no { font-size: 12px; color: var(--soft); padding-left: 14px; }
-.sprite { height: 96px; display: grid; place-items: center; }
-.sprite img, .sprite canvas { max-height: 96px; max-width: 100%; image-rendering: auto; }
+/* Dex line sits over the top of the sprite area (sprites have empty space there). */
+.no { position: absolute; top: 9px; left: calc(9px + 7cqi); right: 9px; z-index: 1; font-size: max(11px, 5.4cqi); color: var(--soft); }
+.sprite {
+  /* A square the width of the card: ~60% of the card's height. */
+  height: 100cqi;
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: radial-gradient(circle at 50% 58%, light-dark(#eef0ff, #23264a) 0 48%, transparent 70%);
+}
+.sprite img, .sprite canvas {
+  position: absolute;
+  inset: 6% 4% 2%;
+  width: 90%;
+  height: 92%;
+  object-fit: contain;
+  image-rendering: pixelated; /* crisp pixel art when scaled up */
+}
 .sprite-missing::after {
-  content: ''; width: 56px; height: 56px; border-radius: 50%;
-  background: linear-gradient(var(--red) 0 46%, var(--ink) 46% 54%, var(--card) 54%);
+  content: ''; width: 45%; aspect-ratio: 1; border-radius: 50%;
+  background: linear-gradient(var(--accent) 0 46%, var(--ink) 46% 54%, var(--card) 54%);
   border: 3px solid var(--ink); opacity: 0.25;
 }
-.nm { font-weight: 700; font-size: 15px; line-height: 1.15; }
+.nm { font-weight: 700; font-size: max(14px, 8.6cqi); line-height: 1.1; }
 .gm { font-weight: 800; margin-left: 4px; }
 .gm.M { color: #3b82f6; }
 .gm.F { color: #ec4899; }
-.ab { font-size: 13px; color: var(--soft); line-height: 1.25; }
-.tys { display: flex; gap: 4px; flex-wrap: wrap; }
-.ty { font-size: 13px; color: #fff; border-radius: 5px; padding: 1px 6px; font-weight: 500; text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25); }
-.bars { display: grid; gap: 2px; }
-.br { display: grid; grid-template-columns: 28px minmax(0, 1fr) 26px; gap: 4px; align-items: center; font-size: 12px; line-height: 1.15; }
-.br i { display: block; height: 6px; border-radius: 3px; background: var(--line); }
+.ab { font-size: max(11px, 5.8cqi); color: var(--soft); line-height: 1.2; }
+.tyrow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 6px; }
+.tys { display: flex; gap: 4px; }
+.ty {
+  font-size: max(11px, 5.8cqi); color: #fff; border-radius: 5px; padding: 0 1.2em 0.05em; font-weight: 500;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
+}
+/* Stats: two columns of three (HP/Atk/Def, SpA/SpD/Spe). */
+.bars { display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(3, auto); gap: 2px 5cqi; }
+.br {
+  display: grid; grid-template-columns: 2.2em minmax(0, 1fr) 1.9em; gap: 0.35em; align-items: center;
+  font-size: max(10px, 5.5cqi); line-height: 1.15;
+}
+.br i { display: block; height: max(4px, 2.2cqi); border-radius: 3px; background: var(--line); }
 .br i b { display: block; height: 100%; border-radius: 3px; }
 .br em { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; }
-.bst { font-size: 13px; color: var(--soft); }
-.tag { font-size: 12px; background: var(--ink); color: var(--bg); border-radius: 6px; padding: 2px 6px; line-height: 1.25; }
+.bst { font-size: max(11px, 5.8cqi); color: var(--soft); white-space: nowrap; font-weight: 500; }
+.tag { font-size: max(11px, 4.4cqi); background: var(--ink); color: var(--bg); border-radius: 6px; padding: 2px 6px; line-height: 1.25; }
 .tag.cov { background: var(--sel); color: #141414; }
 .card.back {
-  min-height: 250px;
-  background: repeating-linear-gradient(45deg, var(--red) 0 10px, var(--red-dark) 10px 20px);
-  color: #fff;
-  place-items: center;
+  aspect-ratio: 5 / 8;
+  justify-content: center;
+  align-items: center;
+  background: repeating-linear-gradient(45deg, var(--accent) 0 12px, var(--accent-deep) 12px 24px);
+  color: var(--accent-ink);
   font-weight: 800;
-  border-color: var(--red-dark);
+  border-color: var(--accent-deep);
 }
-.back-label { background: rgba(0, 0, 0, 0.35); padding: 4px 10px; border-radius: 8px; }
+.back-label { background: rgba(255, 255, 255, 0.85); padding: 4px 12px; border-radius: 8px; font-size: max(13px, 6cqi); }
 
 /* ---------- Action bar ---------- */
 .act {
@@ -248,6 +290,7 @@ main { padding: 16px max(2vw, 16px) 160px; display: grid; gap: 14px; align-conte
   background: var(--bg); border: 2px solid var(--ink); border-radius: 12px; padding: 10px; display: grid; gap: 8px;
 }
 .act-title { margin-right: auto; }
+.act .row button.go { border: 0; border-radius: 8px; padding: 7px 14px; min-height: 40px; }
 .act .row button:not(.go), .act select {
   background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; min-height: 40px;
 }
@@ -255,7 +298,7 @@ main { padding: 16px max(2vw, 16px) 160px; display: grid; gap: 14px; align-conte
   border: 1px solid var(--line); border-radius: 8px; padding: 7px 8px; min-height: 40px; font-size: 16px;
   background: var(--card); width: 200px;
 }
-.error { color: light-dark(var(--red), #ff6b63); font-size: 13px; }
+.error { color: var(--danger); font-size: 13px; }
 .error:empty { display: none; }
 
 /* ---------- Banner + curtain ---------- */
@@ -266,20 +309,20 @@ main { padding: 16px max(2vw, 16px) 160px; display: grid; gap: 14px; align-conte
 .banner b { margin-right: auto; }
 .banner button { background: #141414; color: #fff; border: 0; border-radius: 8px; padding: 8px 12px; min-height: 40px; }
 .curtain {
-  position: fixed; inset: 0; z-index: 20; background: var(--red); color: #fff;
+  position: fixed; inset: 0; z-index: 20; background: var(--accent); color: var(--accent-ink);
   display: grid; place-items: center; text-align: center; padding: 24px; overflow: auto;
 }
 .curtain h2 { font-size: clamp(30px, 6vw, 52px); line-height: 1.05; letter-spacing: -0.02em; font-weight: 800; margin: 0 0 10px; }
 .curtain p { margin: 0 0 20px; font-size: 17px; }
-.curtain :focus-visible { outline-color: #fff; }
+.curtain :focus-visible { outline-color: var(--accent-ink); }
 .setup { display: grid; gap: 12px; width: min(420px, 100%); }
-.setup input { font-size: 17px; padding: 12px; border-radius: 10px; border: 0; color: #141414; background: #fff; }
+.setup input { font-size: 17px; padding: 12px; border-radius: 10px; border: 0; color: var(--accent-ink); background: #fff; }
 .setup input::placeholder { color: #777; }
-.cnt { min-width: 48px; min-height: 48px; border: 0; border-radius: 10px; background: rgba(255, 255, 255, 0.25); color: #fff; font-weight: 700; }
-.cnt.on { background: #fff; color: #141414; }
-.big { background: #fff; color: #141414; border: 0; border-radius: 10px; padding: 12px 20px; font-weight: 700; min-height: 48px; margin: 4px; }
-.big.secondary { background: rgba(0, 0, 0, 0.25); color: #fff; }
-.link { background: none; border: 0; color: #fff; text-decoration: underline; min-height: 40px; }
+.cnt { min-width: 48px; min-height: 48px; border: 0; border-radius: 10px; background: rgba(255, 255, 255, 0.45); color: var(--accent-ink); font-weight: 700; }
+.cnt.on { background: var(--accent-ink); color: #fff; }
+.big { background: #fff; color: var(--accent-ink); border: 0; border-radius: 10px; padding: 12px 20px; font-weight: 700; min-height: 48px; margin: 4px; }
+.big.secondary { background: rgba(20, 26, 69, 0.14); color: var(--accent-ink); }
+.link { background: none; border: 0; color: var(--accent-ink); text-decoration: underline; min-height: 40px; }
 
 /* ---------- Log ---------- */
 .log { background: var(--panel); border-left: 1px solid var(--line); padding: 16px; display: grid; gap: 10px; align-content: start; }
@@ -290,7 +333,7 @@ main { padding: 16px max(2vw, 16px) 160px; display: grid; gap: 14px; align-conte
 }
 .log li.none { display: block; color: var(--soft); }
 .log .step { color: var(--soft); font-size: 13px; font-variant-numeric: tabular-nums; }
-.log li.rule { color: light-dark(var(--red), #ff6b63); font-weight: 500; }
+.log li.rule { color: var(--accent-text); font-weight: 500; }
 .log li button { border: 1px solid var(--line); background: var(--card); border-radius: 7px; font-size: 13px; padding: 4px 8px; min-height: 32px; }
 .log .n { color: var(--soft); font-size: 13px; display: block; font-weight: 400; }
 
@@ -308,7 +351,8 @@ main { padding: 16px max(2vw, 16px) 160px; display: grid; gap: 14px; align-conte
   .top h1 { font-size: 22px; width: 100%; }
   .seg button, .hbtn, .top select { min-height: 36px; padding: 6px 10px; }
   .act-title { font-size: 14px; }
-  .card { width: calc(50% - 6px); }
+  .cards, .zone.table .cards { gap: 16px 12px; }
+  .card, .zone.table .card { --w: calc(50% - 6px); }
   .act { max-height: 60vh; overflow: auto; }
   .act input { width: 100%; }
 }
