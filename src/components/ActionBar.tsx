@@ -8,12 +8,13 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import { useApp } from '../app/AppContext.tsx';
+import { preloadMon, usePredictedSprites } from '../ui/preload.ts';
 import {
   playerName, viewCard, zoneLabel, type Action, type Actor, type Visibility,
 } from '../engine/index.ts';
 
 export function ActionBar() {
-  const { ui, dispatch, board, dex } = useApp();
+  const { ui, dispatch, board, dex, spriteBase } = useApp();
   const [coverName, setCoverName] = useState('');
   const [coverError, setCoverError] = useState('');
   const coverInput = useRef<HTMLInputElement>(null);
@@ -33,6 +34,23 @@ export function ActionBar() {
     setCoverError('');
     if (ui.coverOpen) coverInput.current?.focus();
   }, [ui.coverOpen, ui.selected]);
+
+  // Fetch the sprites the next Reroll / random Cover would show before they're pressed.
+  const coverBy: Actor = ui.viewer === 'host' ? 'host' : ui.viewer;
+  const reroll: Action | null = card ? { type: 'reroll', card: card.id, filter: ui.filter } : null;
+  const predicted: (Action | Action[])[] =
+    card && reroll && !ui.rerunRules
+      ? [
+          [reroll, reroll, reroll], // the next three rerolls
+          { type: 'cover', card: card.id, by: coverBy, filter: ui.filter },
+        ]
+      : [];
+  usePredictedSprites(predicted, predicted.length ? `${card!.id}|${JSON.stringify(ui.filter)}|${coverBy}` : '');
+  // Cover by name: start fetching as soon as the typed name matches a mon.
+  useEffect(() => {
+    const mon = coverName ? dex.findByName(coverName) : undefined;
+    if (mon) preloadMon(dex, spriteBase, mon.id);
+  }, [coverName, dex, spriteBase]);
 
   if (!card || ui.rerunRules) return null;
 

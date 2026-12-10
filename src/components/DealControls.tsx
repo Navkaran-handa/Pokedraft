@@ -2,7 +2,8 @@
 import { useApp } from '../app/AppContext.tsx';
 import type { VisChoice } from '../app/state.ts';
 import { revealTable } from '../ui/reveal.ts';
-import { playerName, poolSize, zoneLabel, type PlayerId, type Visibility } from '../engine/index.ts';
+import { usePredictedSprites } from '../ui/preload.ts';
+import { playerName, poolSize, zoneLabel, type Action, type PlayerId, type Visibility } from '../engine/index.ts';
 
 export const MAX_DEAL = 12;
 
@@ -13,11 +14,15 @@ export function DealControls() {
   const needsPlayer = deal.vis === 'only' || deal.vis === 'everyoneExcept';
   const count = poolSize(dex, ui.filter, rules, board.dealt);
 
+  const visibility: Visibility =
+    deal.vis === 'only' || deal.vis === 'everyoneExcept' ? { kind: deal.vis, player: deal.who } : { kind: deal.vis };
+  const n = Math.max(1, Math.min(MAX_DEAL, Math.round(deal.count) || 1));
+  const rollAction: Action = { type: 'roll', filter: ui.filter, count: n, zone: zoneId, visibility };
+  // The next Roll's result is already fixed by the seed: fetch its sprites now.
+  usePredictedSprites([rollAction], JSON.stringify(rollAction));
+
   const roll = () => {
-    const visibility: Visibility =
-      deal.vis === 'only' || deal.vis === 'everyoneExcept' ? { kind: deal.vis, player: deal.who } : { kind: deal.vis };
-    const n = Math.max(1, Math.min(MAX_DEAL, Math.round(deal.count) || 1));
-    dispatch({ type: 'act', actions: [{ type: 'roll', filter: ui.filter, count: n, zone: zoneId, visibility }] });
+    dispatch({ type: 'act', actions: [rollAction] });
     revealTable();
   };
 

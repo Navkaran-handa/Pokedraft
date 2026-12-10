@@ -44,7 +44,7 @@ export function Sprite({ base, mon, gender, animate }: { base: string; mon: Mon;
       {still ? (
         <canvas ref={canvas} />
       ) : (
-        <img src={url} alt="" loading="lazy" decoding="async" onError={() => setFailed(true)} draggable={false} />
+        <img src={url} alt="" decoding="async" onError={() => setFailed(true)} draggable={false} />
       )}
     </span>
   );
