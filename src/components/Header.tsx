@@ -1,6 +1,7 @@
 /** Top bar: app name, "Viewing as", "Drafting now", seed, focus and theme toggles. */
 import { useApp } from '../app/AppContext.tsx';
 import type { Theme } from '../app/state.ts';
+import { useEffect, useState } from 'react';
 import { playerName, type PlayerId, type Viewer } from '../engine/index.ts';
 
 const THEMES: { id: Theme; label: string }[] = [
@@ -13,6 +14,21 @@ export function Header() {
   const { ui, dispatch, board } = useApp();
   const viewers: Viewer[] = ['host', ...board.players];
   const nextTheme = THEMES[(THEMES.findIndex((t) => t.id === ui.theme) + 1) % THEMES.length];
+  // A single click only shows a hint; a double-click (or Enter/Space from the keyboard) switches.
+  const [hint, setHint] = useState<Viewer | null>(null);
+  useEffect(() => {
+    if (!hint) return;
+    const t = setTimeout(() => setHint(null), 1800);
+    return () => clearTimeout(t);
+  }, [hint]);
+  const onViewerClick = (e: React.MouseEvent, v: Viewer) => {
+    if (v === ui.viewer) return;
+    // detail: 0 = keyboard activation, 2 = second click of a double-click.
+    if (e.detail === 0 || e.detail === 2) {
+      setHint(null);
+      dispatch({ type: 'setViewer', viewer: v });
+    } else if (e.detail === 1) setHint(v);
+  };
 
   return (
     <header className="top">
@@ -26,12 +42,14 @@ export function Header() {
               type="button"
               className={ui.viewer === v ? 'on' : ''}
               aria-pressed={ui.viewer === v}
-              onClick={() => dispatch({ type: 'requestViewer', viewer: v })}
+              title={ui.viewer === v ? undefined : 'Double-click to switch'}
+              onClick={(e) => onViewerClick(e, v)}
             >
               {playerName(ui.draft, v)}
             </button>
           ))}
         </div>
+        <span className="vhint" role="status">{hint ? `Double-click ${playerName(ui.draft, hint)} to switch` : ''}</span>
       </div>
       <label className="hgroup">
         Drafting now

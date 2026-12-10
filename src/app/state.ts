@@ -31,8 +31,6 @@ export interface UiState {
   picker: PlayerId;
   selected: string | null;
   coverOpen: boolean;
-  /** Showing "Pass the screen to …" for this viewer. */
-  pass: Viewer | null;
   /** Showing the setup screen. */
   setup: SetupState | null;
   /** "Rerun with current rules" preview: the rules being previewed. */
@@ -54,9 +52,8 @@ export type UiEvent =
   | { type: 'rewind'; step: number }
   | { type: 'select'; card: string | null }
   | { type: 'toggleCover' }
-  | { type: 'requestViewer'; viewer: Viewer }
-  | { type: 'confirmPass' }
-  | { type: 'cancelPass' }
+  /** Switch "Viewing as" (the header asks for a double-click so a stray tap can't reveal anything). */
+  | { type: 'setViewer'; viewer: Viewer }
   | { type: 'setPicker'; picker: PlayerId }
   | { type: 'toggleFocus' }
   | { type: 'setTheme'; theme: Theme }
@@ -82,7 +79,6 @@ export function initialUi(saved?: Partial<UiState>): UiState {
     picker: 'p1',
     selected: null,
     coverOpen: false,
-    pass: null,
     setup: saved?.draft ? null : { seed: draft.seed, count: 3, names: {}, cancellable: false },
     rerunRules: null,
     focus: false,
@@ -93,10 +89,7 @@ export function initialUi(saved?: Partial<UiState>): UiState {
     deal: { count: 3, zone: 'table', vis: 'everyone', who: 'p1' },
   };
   if (!saved?.draft) return base;
-  const ui = { ...base, ...pickSaved(saved) };
-  // Reopening as a player goes through the curtain, so nobody peeks by reloading.
-  if (ui.viewer !== 'host') ui.pass = ui.viewer;
-  return ui;
+  return { ...base, ...pickSaved(saved) };
 }
 
 /** The parts of UI state worth restoring after a reload. */
@@ -126,12 +119,8 @@ export function uiReducer(s: UiState, e: UiEvent): UiState {
       return { ...s, selected: e.card, coverOpen: false };
     case 'toggleCover':
       return { ...s, coverOpen: !s.coverOpen };
-    case 'requestViewer':
-      return e.viewer === s.viewer ? s : { ...s, pass: e.viewer };
-    case 'confirmPass':
-      return s.pass ? { ...s, viewer: s.pass, pass: null, selected: null, coverOpen: false } : s;
-    case 'cancelPass':
-      return { ...s, pass: null };
+    case 'setViewer':
+      return e.viewer === s.viewer ? s : { ...s, viewer: e.viewer, selected: null, coverOpen: false };
     case 'setPicker':
       return { ...s, picker: e.picker };
     case 'toggleFocus':
@@ -181,7 +170,6 @@ export function uiReducer(s: UiState, e: UiEvent): UiState {
         draft,
         setup: null,
         viewer: 'host',
-        pass: null,
         picker: keep(s.picker),
         selected: null,
         coverOpen: false,

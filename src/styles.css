@@ -64,6 +64,12 @@ h2 { font-size: 15px; margin: 0 0 8px; font-weight: 700; }
 .seg button.on { background: #fff; color: var(--accent-ink); font-weight: 700; box-shadow: 0 1px 3px rgba(20, 26, 69, 0.2); }
 .top select { background: #fff; color: #141414; border: 0; border-radius: 8px; padding: 8px; min-height: 40px; }
 .seed { font-size: 13px; opacity: 0.9; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.hgroup { position: relative; }
+.vhint:empty { display: none; }
+.vhint {
+  position: absolute; top: calc(100% + 6px); left: 0; z-index: 6; white-space: nowrap;
+  background: var(--accent-ink); color: #fff; font-size: 13px; padding: 4px 10px; border-radius: 8px;
+}
 .hbtn { background: rgba(20, 26, 69, 0.14); color: var(--accent-ink); border: 0; border-radius: 8px; padding: 8px 12px; min-height: 40px; }
 .top :focus-visible { outline-color: var(--accent-ink); }
 

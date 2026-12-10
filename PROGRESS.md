@@ -93,7 +93,7 @@ Checks: `npm test` (103 unit), `npm run e2e` (22 browser), `npm run typecheck`, 
 ### Decisions made in Phase 3
 
 - **Interim save in localStorage** (current draft + panel settings) so reloads don't lose a draft. Phase 4 replaces it with IndexedDB autosave + draft history.
-- **Reopening the app as a player shows the curtain first**, so nobody can peek by reloading.
+- **No pass-the-screen curtain (user request, replaces regression item 3):** the full-screen curtain was too bright to see every switch. Switching "Viewing as" now takes a double-click (or Enter from the keyboard); a single click only shows a "Double-click X to switch" hint. Reloading reopens the same viewer.
 - **Hidden-info fix vs the prototype**: a player fooled by a cover sees no "Unmask" or "Change cover…" in the action bar. The prototype showed them to anyone, which gave the lie away.
 - **Hover lift only on mouse devices**: on touch screens the first tap triggered it and moved the card under the second tap (regression 6).
 - **On phones, dealing scrolls back up to the Table.**

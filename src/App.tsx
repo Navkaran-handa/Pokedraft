@@ -16,7 +16,7 @@ import { PlayersPanel, QuickRounds, RulesPanel } from './components/SidePanels.t
 export function App() {
   const { ui, dex } = useApp();
   // While a curtain is up, the board behind it is hidden from assistive tech and focus.
-  const covered = !!(ui.setup || ui.pass);
+  const covered = !!ui.setup;
   return (
     <>
       <Curtain />

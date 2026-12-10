@@ -1,16 +1,14 @@
 /**
- * Full-screen overlays that hide the board:
- *  - Setup: how many players and their names (first launch, reset, new draft).
- *  - Pass the screen: shown on every "Viewing as" switch until the new
- *    viewer taps in, so hidden information survives one shared device.
+ * Full-screen setup overlay: how many players and their names (first launch,
+ * reset, new draft). (Switching "Viewing as" used to show a full-screen
+ * "pass the screen" curtain too; it's now a double-click in the header.)
  */
 import { useApp } from '../app/AppContext.tsx';
-import { MAX_PLAYERS, MIN_PLAYERS, playerName } from '../engine/index.ts';
+import { MAX_PLAYERS, MIN_PLAYERS } from '../engine/index.ts';
 
 export function Curtain() {
   const { ui } = useApp();
   if (ui.setup) return <Setup />;
-  if (ui.pass) return <Pass />;
   return null;
 }
 
@@ -63,23 +61,3 @@ function Setup() {
   );
 }
 
-function Pass() {
-  const { ui, dispatch } = useApp();
-  const who = ui.pass === 'host' ? 'the host' : playerName(ui.draft, ui.pass!);
-  return (
-    <div className="curtain" role="dialog" aria-modal="true" aria-labelledby="pass-title">
-      <div className="pass">
-        <h2 id="pass-title">Pass the screen to {who}</h2>
-        <p>Everyone else look away. The table switches to what {who} is allowed to see.</p>
-        <div className="row center">
-          <button type="button" className="big" autoFocus onClick={() => dispatch({ type: 'confirmPass' })}>
-            I'm {who}, show me
-          </button>
-          <button type="button" className="big secondary" onClick={() => dispatch({ type: 'cancelPass' })}>
-            Cancel
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}

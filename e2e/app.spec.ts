@@ -22,9 +22,7 @@ const viewerButton = (page: Page, name: string) =>
   page.getByRole('group', { name: 'Viewing as' }).getByRole('button', { name, exact: true });
 
 async function switchViewer(page: Page, name: string) {
-  await viewerButton(page, name).click();
-  const who = name === 'Host' ? 'the host' : name;
-  await page.getByRole('button', { name: `I'm ${who}, show me` }).click();
+  await viewerButton(page, name).dblclick();
   await expect(viewerButton(page, name)).toHaveAttribute('aria-pressed', 'true');
 }
 
@@ -62,16 +60,21 @@ test('generation chips read "Gen 1"…"Gen 9" with All/None (regression 2)', asy
   await expect(page.getByText(/^[1-9]\d* mons match$/)).toBeVisible();
 });
 
-test('switching viewers always goes through the curtain (regression 3)', async ({ page }) => {
+test('switching viewers takes a double-click; a single click only shows a hint (regression 3, revised)', async ({ page }) => {
   await start(page);
   await viewerButton(page, 'Player 2').click();
-  await expect(page.getByRole('heading', { name: 'Pass the screen to Player 2' })).toBeVisible();
-  await expect(page.locator('.shell')).toHaveAttribute('inert', '');
-  await page.getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.getByText('Double-click Player 2 to switch')).toBeVisible();
+  await page.waitForTimeout(500); // well past double-click timing
+  await viewerButton(page, 'Player 2').click();
   await expect(viewerButton(page, 'Host')).toHaveAttribute('aria-pressed', 'true');
-  await switchViewer(page, 'Player 2');
-  await viewerButton(page, 'Host').click();
-  await expect(page.getByRole('heading', { name: 'Pass the screen to the host' })).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await viewerButton(page, 'Player 2').dblclick();
+  await expect(viewerButton(page, 'Player 2')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  // Keyboard: Enter switches directly.
+  await viewerButton(page, 'Host').focus();
+  await page.keyboard.press('Enter');
+  await expect(viewerButton(page, 'Host')).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('every card shows its position, including face-down cards (regression 4)', async ({ page }) => {
@@ -237,13 +240,12 @@ test('sprites animate even with reduced motion on, and can be switched to stills
   await expect(zone(page, 'Table').locator('.sprite img')).toHaveCount(3);
 });
 
-test('the draft survives a reload, and a player view reopens behind the curtain', async ({ page }) => {
+test('the draft and the current viewer survive a reload', async ({ page }) => {
   await start(page);
   await roll(page);
   await switchViewer(page, 'Player 1');
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Pass the screen to Player 1' })).toBeVisible();
-  await page.getByRole('button', { name: "I'm Player 1, show me" }).click();
+  await expect(viewerButton(page, 'Player 1')).toHaveAttribute('aria-pressed', 'true');
   await expect(cards(page, 'Table')).toHaveCount(3);
   await expect(page.locator('.log li')).toHaveCount(1);
 });
