@@ -103,7 +103,7 @@ Checks: `npm test` (103 unit), `npm run e2e` (22 browser), `npm run typecheck`, 
 - **Theme button** in the header cycles auto/light/dark.
 - **Look (user request after first playtest):** accent colour #8F99FB (periwinkle) instead of red, with dark navy text on it for contrast (`--accent`, `--accent-ink` in `styles.css`; icons regenerated with `npx pwa-assets-generator --preset minimal-2023 public/icon.svg`). Table cards are bigger and centred, three across (up to 300px); the sprite is a card-width square, about 60% of a laptop card's height (~50% on phones, where text can't shrink further). Card text scales with card width (container query units).
 - **Sprite prefetch (`src/ui/preload.ts`):** the seed fixes every random result, so the app replays the draft with the *next* Roll / Reroll (three ahead) / random Cover appended, and downloads the sprites that would appear before the button is pressed. Measured: reroll 70–570 ms → under 15 ms, roll ~100 ms → under 15 ms. Cover-by-name starts the download as soon as the typed name matches.
-- **Install on a phone needs HTTPS**: service workers don't run on plain-HTTP LAN addresses. The app works over LAN for playtesting, but install/offline on the phone needs hosting (e.g. GitHub Pages; `BASE=/repo-name/` is supported in `vite.config.ts`). Not done: needs the user's OK.
+- **Hosted on GitHub Pages (user approved):** https://navkaran-handa.github.io/Pokedraft/ from the public repo `Navkaran-handa/Pokedraft` (branch `main`). `.github/workflows/deploy.yml` runs the unit tests, builds with `BASE=/<repo>/` and deploys on every push to main. LAN testing didn't work (apartment Wi-Fi isolates devices), and phones only install the app over HTTPS.
 
 ## Next
 
