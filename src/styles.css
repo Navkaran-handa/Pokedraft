@@ -190,7 +190,8 @@ main { padding: 16px max(2vw, 16px) 160px; display: grid; gap: 14px; align-conte
   gap: 22px 20px; padding: 12px 0 6px;
 }
 .empty { color: var(--soft); font-size: 14px; align-self: center; }
-.players { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; }
+/* One player per row, so their Team and Boosters get the full width for bigger cards. */
+.players { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .player-col { display: grid; gap: 10px; align-content: start; }
 .discard > summary { cursor: pointer; font-weight: 700; min-height: 32px; }
 .add-zone input {
@@ -220,6 +221,9 @@ main { padding: 16px max(2vw, 16px) 160px; display: grid; gap: 14px; align-conte
 }
 /* Table cards: much bigger. */
 .zone.table .card { --w: clamp(200px, calc((100cqi - 40px) / 3), 300px); }
+/* Teams, Boosters, custom zones and Discard: three across, a little smaller than Table cards. */
+.zone:not(.table) .cards { container-type: inline-size; }
+.zone:not(.table) .card { --w: clamp(180px, calc((100cqi - 28px) / 3), 230px); }
 /* Hover lift only with a real mouse: on touch screens the first tap would trigger
    it and move the card under the second tap of a double-tap. */
 @media (hover: hover) and (pointer: fine) {
@@ -315,20 +319,30 @@ main { padding: 16px max(2vw, 16px) 160px; display: grid; gap: 14px; align-conte
 .banner b { margin-right: auto; }
 .banner button { background: #141414; color: #fff; border: 0; border-radius: 8px; padding: 8px 12px; min-height: 40px; }
 .curtain {
-  position: fixed; inset: 0; z-index: 20; background: var(--accent); color: var(--accent-ink);
+  /* Setup screen: follows light/dark like the rest of the app (no bright full-screen colour). */
+  position: fixed; inset: 0; z-index: 20; background: var(--bg); color: var(--ink);
   display: grid; place-items: center; text-align: center; padding: 24px; overflow: auto;
 }
-.curtain h2 { font-size: clamp(30px, 6vw, 52px); line-height: 1.05; letter-spacing: -0.02em; font-weight: 800; margin: 0 0 10px; }
-.curtain p { margin: 0 0 20px; font-size: 17px; }
-.curtain :focus-visible { outline-color: var(--accent-ink); }
-.setup { display: grid; gap: 12px; width: min(420px, 100%); }
-.setup input { font-size: 17px; padding: 12px; border-radius: 10px; border: 0; color: var(--accent-ink); background: #fff; }
-.setup input::placeholder { color: #777; }
-.cnt { min-width: 48px; min-height: 48px; border: 0; border-radius: 10px; background: rgba(255, 255, 255, 0.45); color: var(--accent-ink); font-weight: 700; }
-.cnt.on { background: var(--accent-ink); color: #fff; }
-.big { background: #fff; color: var(--accent-ink); border: 0; border-radius: 10px; padding: 12px 20px; font-weight: 700; min-height: 48px; margin: 4px; }
-.big.secondary { background: rgba(20, 26, 69, 0.14); color: var(--accent-ink); }
-.link { background: none; border: 0; color: var(--accent-ink); text-decoration: underline; min-height: 40px; }
+.curtain h2 { font-size: clamp(28px, 5vw, 40px); line-height: 1.05; letter-spacing: -0.02em; font-weight: 800; margin: 0 0 6px; }
+.curtain p { margin: 0 0 14px; font-size: 16px; color: var(--soft); }
+.setup {
+  display: grid; gap: 12px; width: min(440px, 100%);
+  background: var(--panel); border: 1px solid var(--line); border-top: 6px solid var(--accent);
+  border-radius: 16px; padding: 24px 22px 18px;
+}
+.setup input {
+  font-size: 17px; padding: 12px; border-radius: 10px; border: 1px solid var(--line);
+  color: var(--ink); background: var(--card);
+}
+.setup input::placeholder { color: var(--soft); }
+.cnt {
+  min-width: 46px; min-height: 46px; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--card); color: var(--ink); font-weight: 700;
+}
+.cnt.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.big { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 10px; padding: 12px 20px; font-weight: 700; min-height: 48px; margin: 4px 0 0; }
+.big.secondary { background: var(--card); border: 1px solid var(--line); color: var(--ink); }
+.link { background: none; border: 0; color: var(--accent-text); text-decoration: underline; min-height: 40px; }
 
 /* ---------- Log ---------- */
 .log { background: var(--panel); border-left: 1px solid var(--line); padding: 16px; display: grid; gap: 10px; align-content: start; }
@@ -358,7 +372,7 @@ main { padding: 16px max(2vw, 16px) 160px; display: grid; gap: 14px; align-conte
   .seg button, .hbtn, .top select { min-height: 36px; padding: 6px 10px; }
   .act-title { font-size: 14px; }
   .cards, .zone.table .cards { gap: 16px 12px; }
-  .card, .zone.table .card { --w: calc(50% - 6px); }
+  .card, .zone.table .card, .zone:not(.table) .card { --w: calc(50% - 6px); }
   .act { max-height: 60vh; overflow: auto; }
   .act input { width: 100%; }
 }
