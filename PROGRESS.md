@@ -108,5 +108,5 @@ Checks: `npm test` (103 unit), `npm run e2e` (22 browser), `npm run typecheck`, 
 
 ## Next
 
-1. The user playtests on laptop and phone (Checkpoint 3), then fix their feedback.
+1. Phase 4 is **paused at the user's request** (2026-12-10); they'll come back to it. When resuming, ask where the Showdown fork is.
 2. Phase 4: IndexedDB autosave + draft history, JSON export/import, recipes (presets) with a form editor, Showdown team export + the `config/goober-draft.json` registry. Check whether that format exists in the fork first; if not, propose it and stop.
