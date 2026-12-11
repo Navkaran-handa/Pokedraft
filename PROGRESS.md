@@ -8,7 +8,7 @@ Read `CLAUDE.md` (the spec) first. This file says where we are, what was decided
 |---|---|
 | 1. Pokédex data pipeline | Done, approved (user kept the 49 Z-A Megas) |
 | 2. Draft engine (`src/engine/`) | Done, approved |
-| 3. UI | **Done, waiting for playtest at Checkpoint 3 (laptop + phone)** |
+| 3. UI | Done, playtested on laptop and phone (installed from GitHub Pages) |
 | 4. Saving, presets, export | Not started |
 
 ## Phase 1: what exists
